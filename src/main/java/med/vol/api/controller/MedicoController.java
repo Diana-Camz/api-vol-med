@@ -1,18 +1,15 @@
 package med.vol.api.controller;
 
 import jakarta.validation.Valid;
-import med.vol.api.medico.DatosRegistroMedico;
-import med.vol.api.medico.Medico;
-import med.vol.api.medico.MedicoRepository;
-import med.vol.api.medico.getMedico;
-import med.vol.api.medico.putMedico;
+import med.vol.api.domain.medico.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
-
+import org.springframework.web.util.UriComponentsBuilder;
 
 
 @RestController
@@ -25,27 +22,45 @@ public class MedicoController {
 
     @Transactional
     @PostMapping
-    public void registroMedico(@RequestBody @Valid DatosRegistroMedico datos){
-        medicoRepository.save(new Medico(datos));
+    public ResponseEntity registroMedico(@RequestBody @Valid DatosRegistroMedico datos, UriComponentsBuilder uriComponentBuilder){
+        var medico = new Medico(datos);
+        medicoRepository.save(medico);
+        var uri = uriComponentBuilder.path("medicos/{id}").buildAndExpand(medico.getId()).toUri();
+        return ResponseEntity.created(uri).body(new DatosDetalleMedico(medico));
     }
 
+    //TODOS LOS MEDICOS
     @GetMapping
-    public Page<getMedico> listar(@PageableDefault(size = 10, sort = {"nombre"}) Pageable paginacion){
-        return medicoRepository.findAllByActivoTrue(paginacion).map(getMedico::new);
+    public ResponseEntity<Page<getMedico>> listar(@PageableDefault(size = 10, sort = {"nombre"}) Pageable paginacion){
+        var page = medicoRepository.findAllByActivoTrue(paginacion).map(getMedico::new);
+        return ResponseEntity.ok(page);
+
+    }
+    // UN SOLO MEDICO
+    @GetMapping("/{id}")
+    public ResponseEntity detalle(@PathVariable Long id){
+        var medico = medicoRepository.getReferenceById(id);
+
+        return ResponseEntity.ok(new DatosDetalleMedico(medico));
     }
 
     @Transactional
     @PutMapping
-    public void actualizar(@RequestBody @Valid putMedico datos){
+    public ResponseEntity actualizar(@RequestBody @Valid putMedico datos){
         var medico = medicoRepository.getReferenceById(datos.id());
         medico.actualizarMedico(datos);
+        return ResponseEntity.ok(new DatosDetalleMedico(medico));
+        //con esto al realizarse correctamente la actualizacon devuelve una respuesta con TODOS los datos del medico
     }
+
     //EXCLUSION LOGICA
     @Transactional
     @DeleteMapping("/{id}")
-     public void eliminar(@PathVariable Long id){
+     public ResponseEntity eliminar(@PathVariable Long id){
         var medico = medicoRepository.getReferenceById(id);
         medico.eliminar(id);
+        return ResponseEntity.noContent().build(); //DE ESTA FORMA SE LOGRA ESTADARIZAR LA RESPUESTA DEL SERVIDOR CON UN
+        // 204 NO CONTENT (FUE SATISFACTORIA LA OPERACION)
     }
 
 

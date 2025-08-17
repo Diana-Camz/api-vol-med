@@ -1,7 +1,7 @@
-package med.vol.api.paciente;
+package med.vol.api.domain.paciente;
 
 import jakarta.validation.constraints.NotNull;
-import med.vol.api.direccion.DatosDireccion;
+import med.vol.api.domain.direccion.DatosDireccion;
 
 public record putPaciente(
         @NotNull Long id,

@@ -1,11 +1,10 @@
-package med.vol.api.direccion;
+package med.vol.api.domain.direccion;
 
 import jakarta.persistence.Embeddable;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import med.vol.api.medico.putMedico;
 
 @Getter
 @NoArgsConstructor
