@@ -2,6 +2,9 @@ package med.vol.api.controller;
 
 import jakarta.validation.Valid;
 import med.vol.api.domain.usuario.DatosRegistroUsuario;
+import med.vol.api.domain.usuario.Usuario;
+import med.vol.api.infra.security.DatosJWTtoken;
+import med.vol.api.infra.security.TokenService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -16,13 +19,16 @@ import org.springframework.web.bind.annotation.RestController;
 public class AutenticacionController {
 
     @Autowired
+    private TokenService tokenService;
+
+    @Autowired
     AuthenticationManager authenticationManager;
 
     @PostMapping
     public ResponseEntity iniciarSesion(@RequestBody @Valid DatosRegistroUsuario datos){
-        var token = new UsernamePasswordAuthenticationToken(datos.email(), datos.contrasena());
-        var autenticacion = authenticationManager.authenticate(token);
-
-        return ResponseEntity.ok().build();
+        var tokenAutenticacion = new UsernamePasswordAuthenticationToken(datos.email(), datos.contrasena());
+        var autenticacion = authenticationManager.authenticate(tokenAutenticacion);
+        var tokenJWT = tokenService.generarToken((Usuario) autenticacion.getPrincipal());
+        return ResponseEntity.ok(new DatosJWTtoken(tokenJWT));
     }
 }
